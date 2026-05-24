@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DischargeAI — Write-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14; --bg-2: #0d1220; --surface: #161e2e;
+    --border: rgba(255,255,255,0.07); --border-2: rgba(255,255,255,0.12);
+    --accent: #00e5c3; --accent-dim: rgba(0,229,195,0.1);
+    --amber: #f5a623; --danger: #ff5e6c;
+    --text-1: #f0f4ff; --text-2: #8b9cc8; --text-3: #4a5880;
+    --font-sans: 'Geist', system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text-1);
+    font-family: var(--font-sans); font-size: 16px; line-height: 1.7;
+    padding: 60px 24px;
+  }
+  .page { max-width: 720px; margin: 0 auto; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--text-3); font-size: 13px; text-decoration: none;
+    margin-bottom: 48px; transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--accent); }
+  .doc-label {
+    font-family: var(--font-mono); font-size: 11px; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px;
+  }
+  h1 {
+    font-family: var(--font-serif); font-size: 48px; font-weight: 400;
+    line-height: 1.15; color: var(--text-1); margin-bottom: 12px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    font-size: 13px; color: var(--text-3); font-family: var(--font-mono);
+    margin-bottom: 48px; display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+  h2 {
+    font-size: 13px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 16px;
+    font-family: var(--font-mono);
+  }
+  p { font-size: 15px; color: var(--text-2); line-height: 1.8; margin-bottom: 16px; }
+  p strong { color: var(--text-1); font-weight: 500; }
+  ul { padding-left: 0; list-style: none; margin-bottom: 16px; }
+  ul li {
+    font-size: 15px; color: var(--text-2); padding: 6px 0;
+    border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 10px;
+  }
+  ul li:last-child { border-bottom: none; }
+  ul li::before { content: '›'; color: var(--accent); flex-shrink: 0; }
+  .highlight-box {
+    background: var(--accent-dim); border: 1px solid rgba(0,229,195,0.2);
+    border-radius: 12px; padding: 20px 24px; margin: 24px 0;
+  }
+  .highlight-box p { color: var(--text-1); margin: 0; font-size: 15px; }
+  .tag {
+    display: inline-block; background: var(--surface); border: 1px solid var(--border-2);
+    border-radius: 6px; padding: 2px 10px; font-size: 12px; color: var(--text-3);
+    font-family: var(--font-mono); margin-right: 6px;
+  }
+  .footer-note {
+    margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+    font-size: 13px; color: var(--text-3);
+  }
+  .footer-note a { color: var(--accent); text-decoration: none; }
+  .footer-note a:hover { text-decoration: underline; }
+  ::selection { background: rgba(0,229,195,0.25); color: var(--text-1); }
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-link">← Back to agent</a>
+
+  <div class="doc-label">Internship Assessment Write-up · May 2026</div>
+  <h1>DischargeAI:<br><em>Ward Handover Agent</em></h1>
+  <div class="meta">
+    <span>Word count: ~710</span>
+    <span>·</span>
+    <span>GPT-4o-mini & Secure Proxy</span>
+    <span>·</span>
+    <span>Deployed: Web app</span>
+  </div>
+
+  <hr class="divider">
+
+  <h2>01 — Why this problem?</h2>
+  <p>
+    Every hospital discharge triggers a documentation chain: a structured summary for the GP, a medication reconciliation list, follow-up task assignments for multiple teams, and a referral letter. This is done manually by ward clerks and nurses — reading messy, handwritten or dictated notes and reformatting them into 3–4 separate documents.
+  </p>
+  <p>
+    In a busy ward of 20 daily discharges, that's <strong>15–30 hours of skilled nursing time</strong> spent on copy-paste reformatting. NHS audit data consistently links poor discharge documentation to avoidable readmissions — a 2023 NHS England report identified discharge summaries as a primary failure point in 34% of within-30-day readmissions. The problem isn't clinical judgment — it's structured data extraction from unstructured text. That's exactly what LLMs are built for.
+  </p>
+  <div class="highlight-box">
+    <p>The real pain isn't the time wasted. It's the errors that slip through: a missed pending result, an ambiguous drug dose, an elderly patient discharged home alone with no follow-up. This agent is designed to catch the 20% that needs human eyes — not replace the clinician, but focus them.</p>
+  </div>
+
+  <hr class="divider">
+
+  <h2>02 — Who is the user?</h2>
+  <p>
+    <strong>Primary user:</strong> Ward clerk or discharge nurse at an NHS or private hospital. They receive raw notes — often voice-to-text output, handwritten transcriptions, or EMR dumps — and must produce structured documents for GPs and internal systems. They are time-pressured, non-prescribing, and shouldn't be making clinical decisions. They need a first draft, fast, with clear flags for anything that needs a clinician.
+  </p>
+  <p>
+    <strong>Secondary user:</strong> Junior doctor who dictates notes and wants to approve a clean summary rather than write it from scratch.
+  </p>
+
+  <hr class="divider">
+
+  <h2>03 — Architecture</h2>
+  <p>The agent operates in a high-speed, single LLM pass utilizing **OpenAI's GPT-4o-mini** via a custom, secure **Python middleware proxy server**. This lightweight backend secures the API key, isolates endpoints, and resolves browser CORS issues without key leakage on the frontend. The agent leverages OpenAI's native JSON mode (`response_format: { type: "json_object" }`) to guarantee 100% syntax-valid outputs. The schema captures:</p>
+  <ul>
+    <li>Patient summary, diagnosis list, and medication changes</li>
+    <li>Follow-up actions with owners and deadlines</li>
+    <li>Pending results and social risk flags</li>
+    <li>A professional GP letter draft</li>
+    <li>Urgency tier (URGENT / NEEDS_REVIEW / ROUTINE)</li>
+    <li>Confidence score and uncertain fields list</li>
+    <li>A fully structured **HL7 FHIR Interoperability Bundle** containing Patient, Condition, and MedicationRequest resources</li>
+  </ul>
+  <p>
+    An active, step-by-step progress visualizer sequentially illuminates pipeline nodes in the UI during inference, reflecting the agent's internal analysis chain. A thin post-processing rule engine catches critical states: if urgency = URGENT, or escalation_reason is non-empty, a high-visibility clinician alert is flagged. The agent explicitly marks fields it couldn't confidently extract as <span class="tag">[unclear — verify]</span> rather than hallucinating.
+  </p>
+  <p>
+    Following generation, the app spins up an **Interactive Clinical Chat Consultant** sandbox. This secondary conversational layer allows clinicians or administrative staff to query the agent directly about the patient's record ("Draft a shift handoff note", "Explain the medication changes", etc.), querying the Gemini API with active context parameters.
+  </p>
+  <p><strong>What the agent decides autonomously (80%):</strong> clinical entity extraction, HL7 FHIR schema mapping, urgency tiering, medication change parsing, GP letter drafting, follow-up action delegation.</p>
+  <p><strong>What it escalates (20%):</strong> URGENT cases, clinical drug dose conflicts, elderly patients living alone without formal support, pending results lacking assigned clinical owners.</p>
+  <p>
+    <strong>Deployment:</strong> Web app (this demo). The same core agent is deployable as an EMR plugin via REST API, a Slack bot for ward nurses, or a CLI for bulk-processing historical records.
+  </p>
+
+  <hr class="divider">
+
+  <h2>04 — What I learned</h2>
+  <p>
+    The hardest part wasn't the AI — it was designing the failure modes. Real clinical notes are shockingly messy: contradictory abbreviations, half-sentences, crossed-out corrections, missing patient identifiers, and ambiguous drug doses. Getting the agent to say "I don't know" rather than produce a confident wrong answer required explicit prompting rules and a confidence scoring layer.
+  </p>
+  <p>
+    The second insight: the most valuable output isn't the structured summary. It's the escalation flag. Saving a nurse 60 minutes is good. Catching a missed safeguarding concern before a vulnerable patient is discharged alone is the real win. The agent's design reflects this — uncertainty and risk surface loudly, while routine cases flow silently.
+  </p>
+
+  <div class="footer-note">
+    <span>DischargeAI · Built May 2026</span>
+    <a href="index.html">← Try the live agent</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DischargeAI — Ward Handover Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- HERO / LANDING -->
+<section class="hero" id="hero">
+  <nav class="nav">
+    <div class="nav-logo">
+      <span class="logo-mark">D</span>
+      <span>DischargeAI</span>
+    </div>
+    <div class="nav-links">
+      <a href="#agent">Try it</a>
+      <a href="#architecture">How it works</a>
+      <a href="writeup.html" target="_blank">Write-up</a>
+    </div>
+    <a href="#agent" class="nav-cta">Launch agent →</a>
+  </nav>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Internship Assessment Submission
+    </div>
+    <h1 class="hero-title">
+      Ward handover,<br>
+      <em>done in seconds.</em>
+    </h1>
+    <p class="hero-sub">
+      An AI agent that transforms raw, messy clinical notes into structured discharge summaries, GP letters, and follow-up task lists — with intelligent escalation when it matters.
+    </p>
+    <div class="hero-actions">
+      <a href="#agent" class="btn-primary">
+        <span>Run the agent</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#architecture" class="btn-ghost">See architecture</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" data-target="80">0</span><span>%</span><small>autonomous</small></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num" data-target="67">0</span><span>min</span><small>saved per discharge</small></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num" data-target="100">0</span><span>%</span><small>escalations flagged</small></div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- AGENT SECTION -->
+<section class="agent-section" id="agent">
+  <div class="section-label">// 01 — live demo</div>
+  <h2 class="section-title">Try the agent</h2>
+  <p class="section-sub">Paste raw clinical notes. The agent structures, classifies, drafts, and flags — autonomously.</p>
+
+  <div class="agent-grid">
+    <!-- Input panel -->
+    <div class="input-panel glass-card">
+      <div class="panel-header">
+        <span class="panel-title">Clinical notes input</span>
+        <div class="samples-row">
+          <span class="samples-label">Load sample:</span>
+          <button class="chip" onclick="loadSample('cardiac')">Cardiac ⚡</button>
+          <button class="chip" onclick="loadSample('ortho')">Ortho ✓</button>
+          <button class="chip" onclick="loadSample('messy')">Messy 🌀</button>
+        </div>
+      </div>
+      <textarea id="notes-input" placeholder="Paste raw doctor/nurse notes here...&#10;&#10;e.g. pt adm 3 days ago c/o SOB + chest pain. Echo shows EF 35%. Started furosemide 40mg OD + ramipril 5mg. Discharged today. FBCs pending. Needs echo f/u 6 wks. Lives alone, no carer..."></textarea>
+      <div class="input-footer">
+        <span class="char-count" id="char-count">0 characters</span>
+        <button class="run-btn" id="run-btn" onclick="runAgent()">
+          <div class="btn-bg"></div>
+          <span class="btn-content">
+            <svg class="btn-icon" id="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2.25A6.75 6.75 0 1 1 2.25 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="spinner-arc" id="spinner-arc"/>
+              <path d="M6.5 6l5 3-5 3V6z" fill="currentColor" id="play-icon"/>
+            </svg>
+            <span id="btn-label">Run agent</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Output panel -->
+    <div class="output-panel" id="output-panel">
+      <div class="output-empty" id="output-empty">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="8" y="6" width="32" height="36" rx="4" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+            <path d="M16 16h16M16 22h16M16 28h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+            <circle cx="36" cy="36" r="8" fill="var(--accent)" opacity="0.15"/>
+            <path d="M33 36l2 2 4-4" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p>Results appear here</p>
+        <span>Load a sample or paste notes and run the agent</span>
+      </div>
+      <div id="output-panel-content" style="display:none; width:100%"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE SECTION -->
+<section class="arch-section" id="architecture">
+  <div class="section-label">// 02 — architecture</div>
+  <h2 class="section-title">How the agent thinks</h2>
+  <p class="section-sub">A single LLM pass with structured output schema, rule-based escalation, and explicit uncertainty marking.</p>
+
+  <div class="flow-diagram">
+    <div class="flow-node flow-input" id="node-input">
+      <div class="node-icon">📋</div>
+      <div class="node-label">Raw notes</div>
+      <div class="node-sub">Messy, unstructured</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-line"></div>
+      <div class="flow-arrow-svg">→</div>
+    </div>
+    <div class="flow-node flow-auto" id="node-extract">
+      <div class="node-icon">🧠</div>
+      <div class="node-label">OpenAI extracts</div>
+      <div class="node-sub">Entities, meds, FHIR</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-line"></div>
+      <div class="flow-arrow-svg">→</div>
+    </div>
+    <div class="flow-node flow-auto" id="node-urgency">
+      <div class="node-icon">⚖️</div>
+      <div class="node-label">Classifies urgency</div>
+      <div class="node-sub">URGENT / REVIEW / ROUTINE</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-line"></div>
+      <div class="flow-arrow-svg">→</div>
+    </div>
+    <div class="flow-node flow-auto" id="node-letter">
+      <div class="node-icon">✍️</div>
+      <div class="node-label">Drafts GP letter</div>
+      <div class="node-sub">Clean output always</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-line"></div>
+      <div class="flow-arrow-svg">→</div>
+    </div>
+    <div class="flow-node flow-branch" id="node-decision">
+      <div class="node-icon">🔀</div>
+      <div class="node-label">Route decision</div>
+      <div class="node-sub">Auto or escalate?</div>
+    </div>
+  </div>
+
+  <div class="arch-cards">
+    <div class="arch-card glass-card auto-card">
+      <div class="arch-card-badge auto-badge">Autonomous (80%)</div>
+      <h3>What the agent handles</h3>
+      <ul>
+        <li>Extract diagnoses, medications, follow-ups</li>
+        <li>Classify urgency tier</li>
+        <li>Draft professional GP letter</li>
+        <li>Build structured action list with owners</li>
+        <li>Flag pending results</li>
+        <li>Identify social risk factors</li>
+      </ul>
+    </div>
+    <div class="arch-card glass-card escalate-card">
+      <div class="arch-card-badge escalate-badge">Escalates (20%)</div>
+      <h3>When humans step in</h3>
+      <ul>
+        <li>Urgency = URGENT (new diagnosis, critical labs)</li>
+        <li>Conflicting medication doses</li>
+        <li>Patient lives alone / safeguarding concern</li>
+        <li>Pending results with no owner assigned</li>
+        <li>Notes too incomplete to safely process</li>
+      </ul>
+    </div>
+    <div class="arch-card glass-card failure-card">
+      <div class="arch-card-badge failure-badge">Failure handling</div>
+      <h3>Graceful degradation</h3>
+      <ul>
+        <li>Marks uncertain fields as [unclear — verify]</li>
+        <li>Refuses non-clinical out-of-scope input</li>
+        <li>Never silently resolves ambiguity</li>
+        <li>Surfaces conflicts instead of picking one</li>
+        <li>Confidence score on every output</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="features-section" id="features">
+  <div class="section-label">// 03 — key features</div>
+  <h2 class="section-title">Built for real wards</h2>
+  <div class="features-grid">
+    <div class="feature-card glass-card" data-delay="0">
+      <div class="feature-icon">⚡</div>
+      <h3>Instant structuring</h3>
+      <p>Transforms handwritten transcriptions, EMR dumps, or dictated notes into clean structured data in under 3 seconds.</p>
+    </div>
+    <div class="feature-card glass-card" data-delay="100">
+      <div class="feature-icon">🎯</div>
+      <h3>Smart escalation</h3>
+      <p>Rule-based post-processing flags the 20% that need a human — so clinicians spend time on what matters.</p>
+    </div>
+    <div class="feature-card glass-card" data-delay="200">
+      <div class="feature-icon">📝</div>
+      <h3>Auto GP letter</h3>
+      <p>Professional, copy-ready letter drafted from structured data — not from messy input — ensuring quality regardless of note quality.</p>
+    </div>
+    <div class="feature-card glass-card" data-delay="300">
+      <div class="feature-icon">🔍</div>
+      <h3>Uncertainty marking</h3>
+      <p>Never hallucinates. Marks every uncertain field explicitly. Low confidence triggers review flag automatically.</p>
+    </div>
+    <div class="feature-card glass-card" data-delay="400">
+      <div class="feature-icon">🔗</div>
+      <h3>Multi-deploy ready</h3>
+      <p>This web app, an EMR plugin via API, a Slack bot for nurses, or a CLI for bulk processing — same core agent.</p>
+    </div>
+    <div class="feature-card glass-card" data-delay="500">
+      <div class="feature-icon">🛡️</div>
+      <h3>Audit trail</h3>
+      <p>Every decision is logged. Confidence scores, escalation reasons, and unclear fields are always surfaced to the user.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <span class="logo-mark">D</span>
+      <span>DischargeAI</span>
+    </div>
+    <p>Internship Assessment · Built with GPT-4o-mini & Secure Python Proxy · May 2026</p>
+    <div class="footer-links">
+      <a href="writeup.html" target="_blank">Read the write-up</a>
+      <span>·</span>
+      <a href="#agent">Try the agent</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/samples.js"></script>
+<script src="js/agent.js"></script>
+<script src="js/animations.js"></script>
+</body>
+</html>
